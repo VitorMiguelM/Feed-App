@@ -1,0 +1,6 @@
+@FeedB_HostAddress = http://localhost:5228
+
+GET {{FeedB_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
