@@ -1,6 +1,11 @@
-﻿using FeedB.DTOs;
+﻿using FeedB.Data;
+using FeedB.DTOs;
 using FeedB.Enums;
+using FeedB.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using System.Text.Json;
 
 namespace FeedB.Controllers
 {
@@ -8,38 +13,58 @@ namespace FeedB.Controllers
     [ApiController]
     public class PostsController : ControllerBase
     {
-        [HttpGet]
-        public IActionResult Get()
+        private readonly AppDbContext dbContext;
+        private readonly JsonSerializerOptions jsonOptions;
+        public PostsController(AppDbContext context, IOptions<JsonOptions> jOptions)
         {
-            var posts = new List<PostDto>
-            {
-                new()
-                {
-                    Id = 1,
-                    PublishedAt = DateTime.Now,
-                    Content =
-                    [
-                        new() { Type = ContentType.Paragraph, Content = "Avocados 🥑 are rich in magnesium and potassium, nutrients that are especially important for pregnant women.🤰🏻"},
-                        new() { Type = ContentType.Paragraph, Content = "Eating more potassium-rich foods like avocados can help reduce the risk of gestational hypertension."},
-                        new() { Type = ContentType.Paragraph, Content = "Accordingly, consuming half an avocado has provided pregnant women with about 485 mg of potassium."},
-                        new() { Type = ContentType.Link, Content = "avocado.benefits.com"}
-                    ]
-                },
+            dbContext = context;
+            jsonOptions = jOptions.Value.JsonSerializerOptions;
+        }
 
-                new()
+        [HttpGet]
+        public async Task<IActionResult> Get()
+        {
+            var posts = await dbContext.Posts
+                .Include(p => p.Author)
+                .Select(p => new PostDto
                 {
-                    Id = 2,
-                    PublishedAt = DateTime.Now,
-                    Content =
-                    [
-                        new() { Type = ContentType.Paragraph, Content = "Pineapple is a good source of source of antioxidants, vitamins, and enzymes like bromelain.🍍"},
-                        new() { Type = ContentType.Paragraph, Content = "It can help with digestion, reduce inflammation, and potentially aid in healing and immune support"},
-                        new() { Type = ContentType.Link, Content = "lookatpineapple.com"}
-                    ]
-                }
-            };
+                    Id = p.Id,
+                    PublishedAt = p.PublishedAt,
+                    AuthorId = p.AuthorId,
+                    Author = new AuthorDto
+                    {
+                        Id = p.Author.Id,
+                        Name = p.Author.Name,
+                        Role = p.Author.Role,
+                        Avatar = p.Author.Avatar
+                    },
+                    Content = JsonSerializer.Deserialize<List<ContentDto>>(p.ContentJson, jsonOptions)!
+                }).ToListAsync();
 
             return Ok(posts);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Post([FromBody] PostDto dto)
+        {
+            var authorExists = await dbContext.Authors.AnyAsync(a => a.Id == dto.Author.Id);
+
+            if (!authorExists)
+                return BadRequest("Author not found");
+
+            var post = new Post
+            {
+                PublishedAt = dto.PublishedAt,
+                AuthorId = dto.AuthorId,
+                ContentJson = JsonSerializer.Serialize(dto.Content)
+            };
+
+            dbContext.Posts.Add(post);
+            await dbContext.SaveChangesAsync();
+
+            dto.Id = post.Id;
+
+            return CreatedAtAction(nameof(Get), new { id = post.Id }, dto);
         }
     }
 }

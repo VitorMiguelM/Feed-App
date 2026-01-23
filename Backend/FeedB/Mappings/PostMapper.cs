@@ -12,7 +12,8 @@ namespace FeedB.Mappings
             {
                 Id = post.Id,
                 PublishedAt = post.PublishedAt,
-                Content = JsonSerializer.Deserialize<List<ContentDto>>(post.ContentJson)!
+                Content = JsonSerializer.Deserialize<List<ContentDto>>(post.ContentJson)!,
+                AuthorId = post.AuthorId,
             };
         }
     }

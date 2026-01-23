@@ -1,4 +1,4 @@
-import { Avatar } from './Avatar';
+import { Avatar } from './Author';
 import styles from './Sidebar.module.css';
 import { Article, PencilLine } from 'phosphor-react';
 

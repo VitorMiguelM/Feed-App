@@ -1,5 +1,9 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using FeedB.Data;
+using FeedB.DTOs;
+using FeedB.Models;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace FeedB.Controllers
 {
@@ -7,15 +11,44 @@ namespace FeedB.Controllers
     [ApiController]
     public class AuthorsController : ControllerBase
     {
-        [HttpGet]
-        public IActionResult Get()
+        private readonly AppDbContext dbContext;
+
+        public AuthorsController(AppDbContext context)
         {
-            var authors = new[]
-            {
-                new {  Id = 1, Name = "Vitor Miguel", Role = "Doctor", Avatar = "https://avatars.githubusercontent.com/u/38699921?v=4"}
-            };
+            dbContext = context;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Get()
+        {
+            var authors = await dbContext.Authors
+                .Select(a => new AuthorDto
+                {
+                    Id = a.Id,
+                    Name = a.Name,
+                    Role = a.Role,
+                    Avatar = a.Avatar,
+                }).ToListAsync();
 
             return Ok(authors);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Post([FromBody] AuthorDto dto)
+        {
+            var author = new Author
+            {
+                Name = dto.Name,
+                Role = dto.Role,
+                Avatar = dto.Avatar,
+            };
+
+            dbContext.Authors.Add(author);
+            await dbContext.SaveChangesAsync();
+
+            dto.Id = author.Id;
+
+            return CreatedAtAction(nameof(Get), new { id = author.Id }, dto);
         }
     }
 }

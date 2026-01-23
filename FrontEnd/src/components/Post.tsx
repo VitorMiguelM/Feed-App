@@ -3,31 +3,30 @@ import { ptBR } from 'date-fns/locale/pt-BR';
 import { useState, type ChangeEvent, type FormEvent, type InvalidEvent } from 'react';
 
 import { Comment } from './Comment';
-//import { Avatar } from './Avatar';
+import { AuthorCard, Avatar, type AuthorType } from './Author'
 
 import styles from './Post.module.css';
+import { enUS } from 'date-fns/locale';
 
 
 interface Content{
     type: 'Paragraph' | 'Link'
-    content: string
+    text: string
+    url: string
 }
 
 export interface PostType{
     id: number
-    // author: {
-    //     name: string
-    //     role: string
-    //     avatarUrl: string
-    // }
     publishedAt: Date
     content: Content[]
+    authorId: number
+    author: AuthorType
 }
 
 interface PostProps{
     post: PostType
-}
 
+}
 
 export function Post({ post }: PostProps){
     const [comments, setComments] = useState([
@@ -41,7 +40,7 @@ export function Post({ post }: PostProps){
     })
 
     const publishedDateRelativeToNow = formatDistanceToNow(post.publishedAt, {
-        locale: ptBR,
+        locale: enUS,
         addSuffix: true
     })
 
@@ -74,24 +73,31 @@ export function Post({ post }: PostProps){
     return(
         <article className={styles.post}>
             <header>
-                {/* <div className={styles.author}>
-                    <Avatar src={post.author.avatarUrl} />
-                    <div className={styles.authorInfo}>
-                        <strong>{post.author.name}</strong>
-                        <span>{post.author.role}</span>
-                    </div>
-                </div> */}
+                 <div className={styles.author}>
+                    <Avatar src={post.author.avatar} />
+                    <AuthorCard author={post.author}/>
+                </div>
 
                 <time title={publishedDateFormat} dateTime={post.publishedAt.toISOString()}>{publishedDateRelativeToNow}</time>
             </header>
 
             <div className={styles.content}>
-               {post.content.map(row => {
-                    if(row.type === 'Paragraph'){
-                        return <p key={row.content}>{row.content}</p>
-                    }
-                    else if(row.type === 'Link'){
-                        return <p key={row.content}><a href='#'>{row.content}</a></p>
+               {post.content.map((row, index) => {
+                    switch (row.type)
+                    {
+                        case 'Paragraph':
+                            return <p key={index}>{row.text}</p>
+                        case 'Link':
+                            return (
+                                <p key={index}>
+                                    <a href={row.url}>{row.text}</a>
+                                </p>
+                            )
+                        default:
+                            console.warn('Content type not supported: ', row)
+                            return (
+                                <p key={index} style={{ color: 'red' }}> Unknown Content</p>
+                            )
                     }
                })}
             </div>

@@ -9,10 +9,9 @@ import { getPosts } from './services/postService';
 
 export function App(){
 
-  //const posts: PostType[] = []
-
   const [posts, setPosts] = useState<PostType[]>([]);
 
+  //Fetching Posts
   useEffect(() => {
     getPosts()
     .then(posts => 

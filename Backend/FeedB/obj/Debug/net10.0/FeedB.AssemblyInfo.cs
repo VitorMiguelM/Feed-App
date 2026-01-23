@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("FeedB")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ca6e506bc56192d4864d8fd6a3d0e9592f6ddf7d")]
 [assembly: System.Reflection.AssemblyProductAttribute("FeedB")]
 [assembly: System.Reflection.AssemblyTitleAttribute("FeedB")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -1,6 +1,6 @@
 import { api } from "./api";
 
-export interface Author {
+export interface AuthorType {
     id: number;
     name: string;
     role: string;
@@ -8,11 +8,11 @@ export interface Author {
 }
 
 export function getAuthors() {
-    return api<Author[]>("/Authors");
+    return api<AuthorType[]>("/Authors");
 }
 
-export function createAuthor(author: Omit<Author, "id">) {
-    return api<Author, Omit<Author, "id">>("/Authors", {
+export function createAuthor(author: Omit<AuthorType, "id">) {
+    return api<AuthorType, Omit<AuthorType, "id">>("/Authors", {
         method: "POST",
         body: author
     });
